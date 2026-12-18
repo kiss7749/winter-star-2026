@@ -1061,7 +1061,7 @@
         <div class="qq-meta">
           <span class="qq-meta-left">♪ 轻点封面播放《红颜如霜》</span>
           <span class="qq-meta-actions">
-            <a id="qq-official-link" href="https://y.qq.com/n/ryqq/songDetail/001KhHrT4Mv4pd" target="_blank" rel="noopener noreferrer">QQ音乐 ↗</a>
+            <a id="qq-official-link" href="https://i.y.qq.com/v8/playsong.html?songid=390466419&songtype=0#wechat_redirect" target="_blank" rel="noopener noreferrer">QQ音乐 ↗</a>
             <button id="qq-collapse-btn" class="qq-collapse-btn" type="button">收起</button>
           </span>
         </div>
@@ -1154,10 +1154,10 @@
         // QQ 音乐官方外链播放卡片（完全走官方域名，不上传音频文件到 GitHub）
         qqMusic: {
           enabled: true,
-          songId: '361947424',
-          songMid: '001KhHrT4Mv4pd',
+          songId: '390466419',
+          shareUrl: 'https://i.y.qq.com/v8/playsong.html?songid=390466419&songtype=0#wechat_redirect',
           title: '红颜如霜',
-          artist: '周杰伦'
+          artist: '白允y'
         },
         // 开启 QQ 音乐卡片时，默认不自动播放内置纯音乐（防止两首歌重叠混乱）
         autoPlaySynth: false,
@@ -1348,7 +1348,7 @@
       let qqLoaded = false;
 
       if (CONFIG.qqMusic && CONFIG.qqMusic.enabled) {
-        qqOfficialLink.href = `https://y.qq.com/n/ryqq/songDetail/${CONFIG.qqMusic.songMid}`;
+        qqOfficialLink.href = CONFIG.qqMusic.shareUrl || `https://i.y.qq.com/v8/playsong.html?songid=${CONFIG.qqMusic.songId}&songtype=0#wechat_redirect`;
         qqRestoreBtn.innerHTML = `<span>♪</span><span>展开《${CONFIG.qqMusic.title}》播放器</span>`;
       } else {
         qqPlayerWrap.style.display = 'none';
