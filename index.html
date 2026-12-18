@@ -1059,7 +1059,7 @@
       <div id="drag-hint" class="drag-hint">拖动旋转 · 双指缩放 · 轻点发光彩球</div>
       <div id="qq-player-wrap" class="qq-player-wrap">
         <div class="qq-meta">
-          <span class="qq-meta-left">♪ 点封面播放 · QQ音乐官方外链</span>
+          <span class="qq-meta-left">♪ 轻点封面播放《红颜如霜》</span>
           <span class="qq-meta-actions">
             <a id="qq-official-link" href="https://y.qq.com/n/ryqq/songDetail/001KhHrT4Mv4pd" target="_blank" rel="noopener noreferrer">QQ音乐 ↗</a>
             <button id="qq-collapse-btn" class="qq-collapse-btn" type="button">收起</button>
@@ -1159,6 +1159,8 @@
           title: '红颜如霜',
           artist: '周杰伦'
         },
+        // 开启 QQ 音乐卡片时，默认不自动播放内置纯音乐（防止两首歌重叠混乱）
+        autoPlaySynth: false,
         // 如你之后有合法/无版权的音频直链或同目录 mp3，填在这里；留空则使用内置原创「冬夜星语」
         audioSrc: '',
 
@@ -2796,7 +2798,10 @@
             mode = 'blossom';
             modeStart = now;
             hudLayer.classList.add('visible');
-            music.start();
+            // 避免内置纯音乐和 QQ 音乐重叠：仅在显式开启 autoPlaySynth 或未启用 QQ 卡片时自动播纯音乐
+            if (!CONFIG.qqMusic || !CONFIG.qqMusic.enabled || CONFIG.autoPlaySynth) {
+              music.start();
+            }
             // Lazy-load official QQ Music card after unlock so intro stays mysterious
             if (CONFIG.qqMusic && CONFIG.qqMusic.enabled && !qqLoaded) {
               qqLoaded = true;
