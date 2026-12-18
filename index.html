@@ -557,13 +557,121 @@
     /* Bottom Dock */
     .hud-bottom {
       position: absolute;
-      bottom: calc(18px + var(--safe-bottom));
+      bottom: calc(16px + var(--safe-bottom));
       left: 14px;
       right: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    /* Official QQ Music Embed Card (no backdrop-filter to avoid cross-origin iframe compositor glitches) */
+    .qq-player-wrap {
+      pointer-events: auto;
+      position: relative;
+      isolation: isolate;
+      transform: translateZ(0);
+      width: 100%;
+      max-width: 344px;
+      padding: 6px;
+      border-radius: 15px;
+      background: linear-gradient(155deg, rgba(28, 16, 48, 0.88), rgba(14, 10, 28, 0.92));
+      border: 1px solid rgba(255, 224, 240, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: opacity 0.25s ease;
+    }
+
+    /* Keep iframe alive off-screen when collapsed so music keeps playing */
+    .qq-player-wrap.minimized {
+      position: fixed;
+      left: -9999px;
+      bottom: -300px;
+      width: 332px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .qq-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 5px;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 236, 246, 0.8);
+    }
+
+    .qq-meta-left {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qq-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qq-meta a,
+    .qq-collapse-btn {
+      color: var(--accent-gold);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 10.5px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      opacity: 0.9;
+    }
+
+    .qq-meta a:hover,
+    .qq-collapse-btn:hover {
+      opacity: 1;
+    }
+
+    .qq-frame-shell {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: 66px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .qq-frame-shell iframe {
+      display: block;
+      width: 100%;
+      height: 66px;
+      border: 0;
+    }
+
+    .qq-restore-btn {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 224, 240, 0.28);
+      background: rgba(20, 12, 36, 0.56);
+      color: var(--accent-gold);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 11.5px;
+      font-family: var(--font-sans);
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .qq-restore-btn.visible {
+      display: inline-flex;
     }
 
     .drag-hint {
@@ -662,12 +770,12 @@
     #toast {
       position: fixed;
       left: 50%;
-      bottom: calc(82px + var(--safe-bottom));
+      bottom: calc(188px + var(--safe-bottom));
       transform: translate(-50%, 10px);
       z-index: 25;
       padding: 7px 15px;
       border-radius: 99px;
-      background: rgba(20, 14, 38, 0.78);
+      background: rgba(20, 14, 38, 0.88);
       border: 1px solid rgba(255, 224, 240, 0.3);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -677,8 +785,12 @@
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    #toast.compact-pos {
+      bottom: calc(134px + var(--safe-bottom));
     }
 
     #toast.show {
@@ -688,6 +800,7 @@
 
     .drag-hint.temp-hide {
       opacity: 0 !important;
+      transition: opacity 0.08s ease;
     }
 
     /* ================= WISH MODAL ================= */
@@ -944,6 +1057,31 @@
 
     <div class="hud-bottom">
       <div id="drag-hint" class="drag-hint">拖动旋转 · 双指缩放 · 轻点发光彩球</div>
+      <div id="qq-player-wrap" class="qq-player-wrap">
+        <div class="qq-meta">
+          <span class="qq-meta-left">♪ 点封面播放 · QQ音乐官方外链</span>
+          <span class="qq-meta-actions">
+            <a id="qq-official-link" href="https://y.qq.com/n/ryqq/songDetail/001KhHrT4Mv4pd" target="_blank" rel="noopener noreferrer">QQ音乐 ↗</a>
+            <button id="qq-collapse-btn" class="qq-collapse-btn" type="button">收起</button>
+          </span>
+        </div>
+        <div class="qq-frame-shell">
+          <iframe
+            id="qq-iframe"
+            title="QQ音乐官方播放器 · 红颜如霜"
+            allow="autoplay; encrypted-media"
+            frameborder="0"
+            scrolling="no"
+            width="100%"
+            height="66"
+            src=""
+          ></iframe>
+        </div>
+      </div>
+      <button id="qq-restore-btn" class="qq-restore-btn" type="button">
+        <span>♪</span>
+        <span>展开《红颜如霜》播放器</span>
+      </button>
       <div class="dock">
         <button id="wish-star-btn" class="dock-btn" type="button">
           <span>✦</span>
@@ -1013,6 +1151,14 @@
         heading: '圣诞快乐，谢欣梅',
         subheading: '愿今冬的星光与雪花，都悄悄落在你身旁',
         defaultTheme: 'nebula', // 'nebula' | 'champagne' | 'glacier'
+        // QQ 音乐官方外链播放卡片（完全走官方域名，不上传音频文件到 GitHub）
+        qqMusic: {
+          enabled: true,
+          songId: '361947424',
+          songMid: '001KhHrT4Mv4pd',
+          title: '红颜如霜',
+          artist: '周杰伦'
+        },
         // 如你之后有合法/无版权的音频直链或同目录 mp3，填在这里；留空则使用内置原创「冬夜星语」
         audioSrc: '',
 
@@ -1192,6 +1338,21 @@
       const secretClose = document.getElementById('secret-close');
       const secretCodeEl = document.getElementById('secret-code');
       const toastEl = document.getElementById('toast');
+      const qqPlayerWrap = document.getElementById('qq-player-wrap');
+      const qqIframe = document.getElementById('qq-iframe');
+      const qqCollapseBtn = document.getElementById('qq-collapse-btn');
+      const qqRestoreBtn = document.getElementById('qq-restore-btn');
+      const qqOfficialLink = document.getElementById('qq-official-link');
+      let qqLoaded = false;
+
+      if (CONFIG.qqMusic && CONFIG.qqMusic.enabled) {
+        qqOfficialLink.href = `https://y.qq.com/n/ryqq/songDetail/${CONFIG.qqMusic.songMid}`;
+        qqRestoreBtn.innerHTML = `<span>♪</span><span>展开《${CONFIG.qqMusic.title}》播放器</span>`;
+      } else {
+        qqPlayerWrap.style.display = 'none';
+        qqRestoreBtn.style.display = 'none';
+        toastEl.classList.add('compact-pos');
+      }
 
       document.getElementById('hero-eyebrow').textContent = CONFIG.eyebrow;
       document.getElementById('hero-heading').textContent = CONFIG.heading;
@@ -2380,12 +2541,13 @@
           if (shimmerWave > 1.35) shimmerWave = -1;
         }
 
-        // Responsive tree sizing centered cleanly between header and dock
-        const availH = H * 0.54;
-        const availW = W * 0.76;
+        // Responsive tree sizing centered cleanly between header and QQ Music card + dock
+        const hasCard = CONFIG.qqMusic && CONFIG.qqMusic.enabled && !qqPlayerWrap.classList.contains('minimized');
+        const availH = H * (hasCard ? 0.46 : 0.52);
+        const availW = W * 0.74;
         const treeScale = Math.min(availH / TREE_H, availW / (TREE_R * 2.15)) * camera.zoom;
         const cx = W * 0.5;
-        const baseY = H * 0.53 + (TREE_H * 0.48) * treeScale * 0.96;
+        const baseY = H * (hasCard ? 0.455 : 0.505) + (TREE_H * 0.48) * treeScale * 0.96;
 
         drawTreeFloor(cx, baseY, treeScale, now, reveal);
 
@@ -2635,6 +2797,11 @@
             modeStart = now;
             hudLayer.classList.add('visible');
             music.start();
+            // Lazy-load official QQ Music card after unlock so intro stays mysterious
+            if (CONFIG.qqMusic && CONFIG.qqMusic.enabled && !qqLoaded) {
+              qqLoaded = true;
+              qqIframe.src = `https://i.y.qq.com/n2/m/outchain/player/index.html?songid=${CONFIG.qqMusic.songId}&songtype=0`;
+            }
           }
         } else if (mode === 'blossom') {
           const elapsed = (now - modeStart) / 1000;
@@ -2892,6 +3059,31 @@
       audioBtn.addEventListener('click', () => {
         music.toggle();
         showToast(music.isPlaying ? (music.useExternal ? '背景音乐已开启 ♪' : '冬夜星语已开启 ♪') : '已静音');
+      });
+
+      // QQ Music card collapse / restore (off-screen keep-alive so audio continues playing)
+      if (qqCollapseBtn && qqRestoreBtn) {
+        qqCollapseBtn.addEventListener('click', () => {
+          qqPlayerWrap.classList.add('minimized');
+          qqRestoreBtn.classList.add('visible');
+          toastEl.classList.add('compact-pos');
+          showToast('播放器已收起（播放不会中断）');
+        });
+        qqRestoreBtn.addEventListener('click', () => {
+          qqPlayerWrap.classList.remove('minimized');
+          qqRestoreBtn.classList.remove('visible');
+          toastEl.classList.remove('compact-pos');
+        });
+      }
+
+      // Auto-pause built-in synth when the user taps play inside the QQ Music iframe
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (document.activeElement === qqIframe && music.isPlaying) {
+            music.stop();
+            showToast('已切换至 QQ 音乐官方播放器 ♪');
+          }
+        }, 60);
       });
 
       secretBtn.addEventListener('click', () => {
