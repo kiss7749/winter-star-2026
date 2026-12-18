@@ -1,0 +1,8 @@
+# Local-only audio preview (do not push copyrighted audio to public GitHub)
+local-preview/
+*.mp3
+*.ogg
+*.mflac
+*.wav
+*.m4a
+*.flac
